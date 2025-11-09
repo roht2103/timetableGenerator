@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { classAPI } from '../utils/api';
+import '../styles/pages.css';
 
 function ManageClasses() {
   const [classes, setClasses] = useState([]);
@@ -77,27 +78,28 @@ function ManageClasses() {
   };
 
   return (
-    <div className="space-y-6">
+    <div>
       {/* Header */}
-      <div className="flex justify-between items-center">
+      <div className="page-header">
         <div>
-          <h1 className="text-3xl font-bold text-gray-900 mb-2">Manage Classes</h1>
-          <p className="text-gray-600">Configure academic classes and divisions</p>
+          <h1 className="page-title">Manage Classes</h1>
+          <p style={{color: '#6b7280', marginTop: '0.5rem'}}>Configure academic classes and divisions</p>
         </div>
         <button
           onClick={() => setShowForm(!showForm)}
-          className="bg-gradient-to-r from-gray-800 to-gray-900 text-white px-6 py-3 rounded-xl hover:shadow-lg transition-all duration-300 font-semibold flex items-center space-x-2"
+          className="btn btn-primary"
+          style={{display: 'flex', alignItems: 'center', gap: '0.5rem'}}
         >
           {showForm ? (
             <>
-              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <svg style={{width: '20px', height: '20px'}} fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
               </svg>
               <span>Cancel</span>
             </>
           ) : (
             <>
-              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <svg style={{width: '20px', height: '20px'}} fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
               </svg>
               <span>Add Class</span>
@@ -108,141 +110,126 @@ function ManageClasses() {
 
       {/* Form */}
       {showForm && (
-        <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-8 animate-in slide-in-from-top">
-          <h2 className="text-xl font-bold mb-6 text-gray-900">{editingId ? 'Edit Class' : 'Add New Class'}</h2>
-          <form onSubmit={handleSubmit} className="space-y-6">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <div>
-                <label className="block text-sm font-semibold text-gray-700 mb-2">Class Name</label>
-                <input
-                  type="text"
-                  value={formData.name}
-                  onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                  className="w-full border-2 border-gray-200 rounded-xl px-4 py-3 focus:outline-none focus:border-gray-900 transition-colors"
-                  placeholder="e.g., IT, CS, MECH"
-                  required
-                />
+        <div className="card" style={{marginBottom: '1.5rem'}}>
+          <div className="card-body">
+            <h2 className="card-title">{editingId ? 'Edit Class' : 'Add New Class'}</h2>
+            <form onSubmit={handleSubmit} className="form">
+              <div className="form-grid">
+                <div className="form-group">
+                  <label className="form-label">Class Name</label>
+                  <input
+                    type="text"
+                    value={formData.name}
+                    onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                    className="form-input"
+                    placeholder="e.g., IT, CS, MECH"
+                    required
+                  />
+                </div>
+                <div className="form-group">
+                  <label className="form-label">Year</label>
+                  <select
+                    value={formData.year}
+                    onChange={(e) => setFormData({ ...formData, year: e.target.value })}
+                    className="form-select"
+                    required
+                  >
+                    <option value="FY">First Year (FY)</option>
+                    <option value="SY">Second Year (SY)</option>
+                    <option value="TY">Third Year (TY)</option>
+                    <option value="Final Year">Final Year</option>
+                  </select>
+                </div>
+                <div className="form-group">
+                  <label className="form-label">Division</label>
+                  <input
+                    type="text"
+                    value={formData.division}
+                    onChange={(e) => setFormData({ ...formData, division: e.target.value.toUpperCase() })}
+                    className="form-input"
+                    placeholder="A, B, C"
+                    maxLength="2"
+                    required
+                  />
+                </div>
+                <div className="form-group">
+                  <label className="form-label">Student Strength</label>
+                  <input
+                    type="number"
+                    value={formData.strength}
+                    onChange={(e) => setFormData({ ...formData, strength: parseInt(e.target.value) })}
+                    className="form-input"
+                    required
+                    min="1"
+                  />
+                </div>
               </div>
-              <div>
-                <label className="block text-sm font-semibold text-gray-700 mb-2">Year</label>
-                <select
-                  value={formData.year}
-                  onChange={(e) => setFormData({ ...formData, year: e.target.value })}
-                  className="w-full border-2 border-gray-200 rounded-xl px-4 py-3 focus:outline-none focus:border-gray-900 transition-colors"
-                  required
-                >
-                  <option value="FY">First Year (FY)</option>
-                  <option value="SY">Second Year (SY)</option>
-                  <option value="TY">Third Year (TY)</option>
-                  <option value="Final Year">Final Year</option>
-                </select>
+              <div className="form-actions">
+                <button type="submit" className="btn btn-primary">
+                  {editingId ? 'Update Class' : 'Add Class'}
+                </button>
+                <button type="button" onClick={resetForm} className="btn btn-secondary">
+                  Cancel
+                </button>
               </div>
-              <div>
-                <label className="block text-sm font-semibold text-gray-700 mb-2">Division</label>
-                <input
-                  type="text"
-                  value={formData.division}
-                  onChange={(e) => setFormData({ ...formData, division: e.target.value.toUpperCase() })}
-                  className="w-full border-2 border-gray-200 rounded-xl px-4 py-3 focus:outline-none focus:border-gray-900 transition-colors"
-                  placeholder="A, B, C"
-                  maxLength="2"
-                  required
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-semibold text-gray-700 mb-2">Student Strength</label>
-                <input
-                  type="number"
-                  value={formData.strength}
-                  onChange={(e) => setFormData({ ...formData, strength: parseInt(e.target.value) })}
-                  className="w-full border-2 border-gray-200 rounded-xl px-4 py-3 focus:outline-none focus:border-gray-900 transition-colors"
-                  required
-                  min="1"
-                />
-              </div>
-            </div>
-            <div className="flex space-x-3 pt-2">
-              <button 
-                type="submit" 
-                className="bg-gradient-to-r from-gray-800 to-gray-900 text-white px-8 py-3 rounded-xl hover:shadow-lg transition-all duration-300 font-semibold"
-              >
-                {editingId ? 'Update Class' : 'Add Class'}
-              </button>
-              <button 
-                type="button" 
-                onClick={resetForm} 
-                className="bg-gray-100 text-gray-700 px-8 py-3 rounded-xl hover:bg-gray-200 transition-colors font-semibold"
-              >
-                Cancel
-              </button>
-            </div>
-          </form>
+            </form>
+          </div>
         </div>
       )}
 
       {/* Table */}
-      <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+      <div className="table-card">
         {loading ? (
-          <div className="flex items-center justify-center py-20">
-            <div className="text-center">
-              <div className="inline-block animate-spin rounded-full h-10 w-10 border-4 border-gray-200 border-t-gray-900 mb-3"></div>
-              <p className="text-gray-500">Loading classes...</p>
-            </div>
+          <div className="loading-container">
+            <div className="loading-spinner"></div>
+            <p className="loading-text">Loading classes...</p>
           </div>
         ) : classes.length === 0 ? (
-          <div className="text-center py-20">
-            <div className="inline-flex items-center justify-center w-16 h-16 bg-gray-100 rounded-2xl mb-4">
-              <svg className="w-8 h-8 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <div className="empty-state">
+            <div className="empty-icon">
+              <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
               </svg>
             </div>
-            <p className="text-gray-500 font-medium">No classes found</p>
-            <p className="text-gray-400 text-sm mt-1">Add your first class to get started</p>
+            <p className="empty-text">No classes found</p>
+            <p style={{color: '#9ca3af', fontSize: '0.875rem', marginTop: '0.25rem'}}>Add your first class to get started</p>
           </div>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full">
-              <thead>
-                <tr className="bg-gradient-to-r from-gray-50 to-gray-100 border-b-2 border-gray-200">
-                  <th className="px-6 py-4 text-left text-xs font-bold text-gray-700 uppercase tracking-wider">Name</th>
-                  <th className="px-6 py-4 text-left text-xs font-bold text-gray-700 uppercase tracking-wider">Year</th>
-                  <th className="px-6 py-4 text-left text-xs font-bold text-gray-700 uppercase tracking-wider">Division</th>
-                  <th className="px-6 py-4 text-left text-xs font-bold text-gray-700 uppercase tracking-wider">Strength</th>
-                  <th className="px-6 py-4 text-left text-xs font-bold text-gray-700 uppercase tracking-wider">Actions</th>
+          <div className="table-wrapper">
+            <table className="data-table">
+              <thead className="table-header">
+                <tr>
+                  <th>Name</th>
+                  <th>Year</th>
+                  <th>Division</th>
+                  <th>Strength</th>
+                  <th>Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-100">
+              <tbody className="table-body">
                 {classes.map((classData) => (
-                  <tr key={classData._id} className="hover:bg-gray-50 transition-colors">
-                    <td className="px-6 py-4">
-                      <span className="text-sm font-bold text-gray-900">{classData.name}</span>
-                    </td>
-                    <td className="px-6 py-4">
-                      <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-blue-100 text-blue-700">
+                  <tr key={classData._id}>
+                    <td className="cell-name">{classData.name}</td>
+                    <td>
+                      <span className="badge badge-year">
                         {classData.year}
                       </span>
                     </td>
-                    <td className="px-6 py-4">
-                      <span className="text-sm font-medium text-gray-700">{classData.division}</span>
-                    </td>
-                    <td className="px-6 py-4">
-                      <span className="text-sm text-gray-600">{classData.strength} students</span>
-                    </td>
-                    <td className="px-6 py-4">
-                      <div className="flex items-center space-x-3">
-                        <button
-                          onClick={() => handleEdit(classData)}
-                          className="text-slate-600 hover:text-slate-900 font-semibold text-sm transition-colors"
-                        >
-                          Edit
-                        </button>
-                        <button
-                          onClick={() => handleDelete(classData._id)}
-                          className="text-rose-600 hover:text-rose-800 font-semibold text-sm transition-colors"
-                        >
-                          Delete
-                        </button>
-                      </div>
+                    <td className="cell-text" style={{fontWeight: 500}}>{classData.division}</td>
+                    <td className="cell-text">{classData.strength} students</td>
+                    <td className="cell-actions">
+                      <button
+                        onClick={() => handleEdit(classData)}
+                        className="btn btn-edit"
+                      >
+                        Edit
+                      </button>
+                      <button
+                        onClick={() => handleDelete(classData._id)}
+                        className="btn btn-delete"
+                      >
+                        Delete
+                      </button>
                     </td>
                   </tr>
                 ))}

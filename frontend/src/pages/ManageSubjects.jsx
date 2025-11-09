@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { subjectAPI, teacherAPI, classAPI } from '../utils/api';
+import '../styles/pages.css';
 
 function ManageSubjects() {
   const [subjects, setSubjects] = useState([]);
@@ -89,165 +90,175 @@ function ManageSubjects() {
 
   return (
     <div>
-      <div className="flex justify-between items-center mb-6">
-        <h1 className="text-2xl font-bold text-gray-900">Manage Subjects</h1>
+      <div className="page-header">
+        <h1 className="page-title">Manage Subjects</h1>
         <button
           onClick={() => setShowForm(!showForm)}
-          className="bg-gray-800 text-white px-5 py-2.5 rounded-lg hover:bg-gray-900 transition font-medium"
+          className="btn btn-primary"
         >
           {showForm ? 'Cancel' : '+ Add Subject'}
         </button>
       </div>
 
       {showForm && (
-        <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6 mb-6">
-          <h2 className="text-lg font-semibold mb-4 text-gray-900">{editingId ? 'Edit Subject' : 'Add New Subject'}</h2>
-          <form onSubmit={handleSubmit} className="space-y-4">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div>
-                <label className="block text-gray-700 mb-2 text-sm font-medium">Subject Name</label>
-                <input
-                  type="text"
-                  value={formData.name}
-                  onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                  className="w-full border border-gray-300 rounded-lg px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-transparent"
-                  required
-                />
+        <div className="card">
+          <div className="card-body">
+            <h2 className="card-title">{editingId ? 'Edit Subject' : 'Add New Subject'}</h2>
+            <form onSubmit={handleSubmit} className="form">
+              <div className="form-grid">
+                <div className="form-group">
+                  <label className="form-label">Subject Name</label>
+                  <input
+                    type="text"
+                    value={formData.name}
+                    onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                    className="form-input"
+                    required
+                  />
+                </div>
+                <div className="form-group">
+                  <label className="form-label">Class</label>
+                  <select
+                    value={formData.classId}
+                    onChange={(e) => setFormData({ ...formData, classId: e.target.value })}
+                    className="form-select"
+                    required
+                  >
+                    <option value="">Select Class</option>
+                    {classes.map(cls => (
+                      <option key={cls._id} value={cls._id}>
+                        {cls.year} - {cls.name} (Div {cls.division})
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div className="form-group">
+                  <label className="form-label">Type</label>
+                  <select
+                    value={formData.type}
+                    onChange={(e) => setFormData({ ...formData, type: e.target.value })}
+                    className="form-select"
+                    required
+                  >
+                    <option value="theory">Theory</option>
+                    <option value="lab">Lab</option>
+                    <option value="elective">Elective</option>
+                  </select>
+                </div>
+                <div className="form-group">
+                  <label className="form-label">Credit Hours (Weekly)</label>
+                  <input
+                    type="number"
+                    value={formData.creditHours}
+                    onChange={(e) => setFormData({ ...formData, creditHours: parseInt(e.target.value) })}
+                    className="form-input"
+                    required
+                    min="1"
+                  />
+                </div>
+                <div className="form-group">
+                  <label className="form-label">Assigned Teacher</label>
+                  <select
+                    value={formData.teacherId}
+                    onChange={(e) => setFormData({ ...formData, teacherId: e.target.value })}
+                    className="form-select"
+                    required
+                  >
+                    <option value="">Select Teacher</option>
+                    {teachers.map(teacher => (
+                      <option key={teacher._id} value={teacher._id}>
+                        {teacher.name} - {teacher.department}
+                      </option>
+                    ))}
+                  </select>
+                </div>
               </div>
-              <div>
-                <label className="block text-gray-700 mb-2 text-sm font-medium">Class</label>
-                <select
-                  value={formData.classId}
-                  onChange={(e) => setFormData({ ...formData, classId: e.target.value })}
-                  className="w-full border border-gray-300 rounded-lg px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-transparent"
-                  required
-                >
-                  <option value="">Select Class</option>
-                  {classes.map(cls => (
-                    <option key={cls._id} value={cls._id}>
-                      {cls.year} - {cls.name} (Div {cls.division})
-                    </option>
-                  ))}
-                </select>
+              <div className="form-actions">
+                <button type="submit" className="btn btn-primary">
+                  {editingId ? 'Update' : 'Add'} Subject
+                </button>
+                <button type="button" onClick={resetForm} className="btn btn-secondary">
+                  Cancel
+                </button>
               </div>
-              <div>
-                <label className="block text-gray-700 mb-2 text-sm font-medium">Type</label>
-                <select
-                  value={formData.type}
-                  onChange={(e) => setFormData({ ...formData, type: e.target.value })}
-                  className="w-full border border-gray-300 rounded-lg px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-transparent"
-                  required
-                >
-                  <option value="theory">Theory</option>
-                  <option value="lab">Lab</option>
-                  <option value="elective">Elective</option>
-                </select>
-              </div>
-              <div>
-                <label className="block text-gray-700 mb-2 text-sm font-medium">Credit Hours (Weekly)</label>
-                <input
-                  type="number"
-                  value={formData.creditHours}
-                  onChange={(e) => setFormData({ ...formData, creditHours: parseInt(e.target.value) })}
-                  className="w-full border border-gray-300 rounded-lg px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-transparent"
-                  required
-                  min="1"
-                />
-              </div>
-              <div>
-                <label className="block text-gray-700 mb-2 text-sm font-medium">Assigned Teacher</label>
-                <select
-                  value={formData.teacherId}
-                  onChange={(e) => setFormData({ ...formData, teacherId: e.target.value })}
-                  className="w-full border border-gray-300 rounded-lg px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-transparent"
-                  required
-                >
-                  <option value="">Select Teacher</option>
-                  {teachers.map(teacher => (
-                    <option key={teacher._id} value={teacher._id}>
-                      {teacher.name} - {teacher.department}
-                    </option>
-                  ))}
-                </select>
-              </div>
-            </div>
-            <div className="flex space-x-3 pt-2">
-              <button type="submit" className="bg-gray-800 text-white px-6 py-2.5 rounded-lg hover:bg-gray-900 transition font-medium">
-                {editingId ? 'Update' : 'Add'} Subject
-              </button>
-              <button type="button" onClick={resetForm} className="bg-gray-200 text-gray-700 px-6 py-2.5 rounded-lg hover:bg-gray-300 transition font-medium">
-                Cancel
-              </button>
-            </div>
-          </form>
+            </form>
+          </div>
         </div>
       )}
 
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
+      <div className="table-card">
         {loading ? (
-          <div className="text-center py-8">
-            <p className="text-gray-500">Loading subjects...</p>
+          <div className="loading-container">
+            <div className="loading-spinner"></div>
+            <p className="loading-text">Loading subjects...</p>
           </div>
         ) : subjects.length === 0 ? (
-          <div className="text-center py-8">
-            <p className="text-gray-500">No subjects found. Add your first subject!</p>
+          <div className="empty-state">
+            <div className="empty-icon">
+              <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+              </svg>
+            </div>
+            <p className="empty-text">No subjects found. Add your first subject!</p>
           </div>
         ) : (
-          <table className="w-full">
-            <thead className="bg-gray-50 border-b border-gray-200">
-              <tr>
-                <th className="px-6 py-3.5 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">Name</th>
-                <th className="px-6 py-3.5 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">Class</th>
-                <th className="px-6 py-3.5 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">Type</th>
-                <th className="px-6 py-3.5 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">Credit Hours</th>
-                <th className="px-6 py-3.5 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">Teacher</th>
-                <th className="px-6 py-3.5 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">Actions</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-gray-200">
-              {subjects.map((subject) => (
-                <tr key={subject._id} className="hover:bg-gray-50 transition">
-                  <td className="px-6 py-4 text-sm font-medium text-gray-900">{subject.name}</td>
-                  <td className="px-6 py-4 text-sm text-gray-600">
-                    {subject.classId ? (
-                      <span className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-blue-100 text-blue-700">
-                        {subject.classId.year} - {subject.classId.name} (Div {subject.classId.division})
-                      </span>
-                    ) : (
-                      <span className="text-gray-400 italic">Not assigned</span>
-                    )}
-                  </td>
-                  <td className="px-6 py-4 text-sm">
-                    <span className={`px-2.5 py-1 rounded-full text-xs font-medium ${
-                      subject.type === 'theory' ? 'bg-slate-100 text-slate-700' :
-                      subject.type === 'lab' ? 'bg-emerald-100 text-emerald-700' :
-                      'bg-amber-100 text-amber-700'
-                    }`}>
-                      {subject.type}
-                    </span>
-                  </td>
-                  <td className="px-6 py-4 text-sm text-gray-600">{subject.creditHours}</td>
-                  <td className="px-6 py-4 text-sm text-gray-600">
-                    {subject.teacherId?.name || 'N/A'}
-                  </td>
-                  <td className="px-6 py-4 text-sm space-x-3">
-                    <button
-                      onClick={() => handleEdit(subject)}
-                      className="text-slate-600 hover:text-slate-900 font-medium"
-                    >
-                      Edit
-                    </button>
-                    <button
-                      onClick={() => handleDelete(subject._id)}
-                      className="text-rose-600 hover:text-rose-800 font-medium"
-                    >
-                      Delete
-                    </button>
-                  </td>
+          <div className="table-wrapper">
+            <table className="data-table">
+              <thead className="table-header">
+                <tr>
+                  <th>Name</th>
+                  <th>Class</th>
+                  <th>Type</th>
+                  <th>Credit Hours</th>
+                  <th>Teacher</th>
+                  <th>Actions</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody className="table-body">
+                {subjects.map((subject) => (
+                  <tr key={subject._id}>
+                    <td className="cell-name">{subject.name}</td>
+                    <td>
+                      {subject.classId ? (
+                        <span className="badge badge-blue">
+                          {subject.classId.year} - {subject.classId.name} (Div {subject.classId.division})
+                        </span>
+                      ) : (
+                        <span className="text-gray-400">Not assigned</span>
+                      )}
+                    </td>
+                    <td>
+                      <span className={`badge ${
+                        subject.type === 'theory' ? 'badge-slate' :
+                        subject.type === 'lab' ? 'badge-emerald' :
+                        'badge-amber'
+                      }`}>
+                        {subject.type}
+                      </span>
+                    </td>
+                    <td className="cell-text">{subject.creditHours}</td>
+                    <td className="cell-text">
+                      {subject.teacherId?.name || 'N/A'}
+                    </td>
+                    <td className="cell-actions">
+                      <button
+                        onClick={() => handleEdit(subject)}
+                        className="btn btn-edit"
+                      >
+                        Edit
+                      </button>
+                      <button
+                        onClick={() => handleDelete(subject._id)}
+                        className="btn btn-delete"
+                      >
+                        Delete
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         )}
       </div>
     </div>

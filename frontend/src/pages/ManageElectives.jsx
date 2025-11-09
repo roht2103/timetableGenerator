@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { electiveAPI, classAPI, subjectAPI, teacherAPI, roomAPI } from '../utils/api';
+import '../styles/pages.css';
 
 function ManageElectives() {
   const [electiveGroups, setElectiveGroups] = useState([]);
@@ -110,167 +111,175 @@ function ManageElectives() {
 
   return (
     <div>
-      <div className="flex justify-between items-center mb-6">
-        <h1 className="text-2xl font-bold text-gray-900">Manage Elective Groups</h1>
+      <div className="page-header">
+        <h1 className="page-title">Manage Elective Groups</h1>
         <button
           onClick={() => setShowForm(!showForm)}
-          className="bg-gray-800 text-white px-5 py-2.5 rounded-lg hover:bg-gray-900 transition font-medium"
+          className="btn btn-primary"
         >
           {showForm ? 'Cancel' : '+ Add Elective Group'}
         </button>
       </div>
 
       {showForm && (
-        <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6 mb-6">
-          <h2 className="text-lg font-semibold mb-4 text-gray-900">{editingId ? 'Edit Elective Group' : 'Add New Elective Group'}</h2>
-          <form onSubmit={handleSubmit} className="space-y-4">
-            <div>
-              <label className="block text-gray-700 mb-2 text-sm font-medium">Group Name</label>
-              <input
-                type="text"
-                value={formData.groupName}
-                onChange={(e) => setFormData({ ...formData, groupName: e.target.value })}
-                className="w-full border border-gray-300 rounded-lg px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-transparent"
-                placeholder="e.g., TY IT Electives Group 1"
-                required
-              />
-            </div>
+        <div className="card" style={{marginBottom: '1.5rem'}}>
+          <div className="card-body">
+            <h2 className="card-title">{editingId ? 'Edit Elective Group' : 'Add New Elective Group'}</h2>
+            <form onSubmit={handleSubmit} className="form">
+              <div className="form-group">
+                <label className="form-label">Group Name</label>
+                <input
+                  type="text"
+                  value={formData.groupName}
+                  onChange={(e) => setFormData({ ...formData, groupName: e.target.value })}
+                  className="form-input"
+                  placeholder="e.g., TY IT Electives Group 1"
+                  required
+                />
+              </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div>
-                <label className="block text-gray-700 mb-2 text-sm font-medium">Classes (Select multiple)</label>
-                <div className="border border-gray-300 rounded-lg p-2 max-h-32 overflow-y-auto bg-gray-50">
-                  {classes.map(cls => (
-                    <label key={cls._id} className="flex items-center p-2 hover:bg-white cursor-pointer rounded transition">
-                      <input
-                        type="checkbox"
-                        checked={formData.classIds.includes(cls._id)}
-                        onChange={() => handleMultiSelect('classIds', cls._id)}
-                        className="mr-2 rounded"
-                      />
-                      <span className="text-sm text-gray-700">{cls.year} {cls.name} - {cls.division}</span>
-                    </label>
-                  ))}
+              <div className="form-grid form-grid-2">
+                <div className="form-group">
+                  <label className="form-label">Classes (Select multiple)</label>
+                  <div className="multi-select-box">
+                    {classes.map(cls => (
+                      <label key={cls._id} className="multi-select-item">
+                        <input
+                          type="checkbox"
+                          checked={formData.classIds.includes(cls._id)}
+                          onChange={() => handleMultiSelect('classIds', cls._id)}
+                          className="multi-select-checkbox"
+                        />
+                        <span className="multi-select-text">{cls.year} {cls.name} - {cls.division}</span>
+                      </label>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="form-group">
+                  <label className="form-label">Elective Subjects (Select multiple)</label>
+                  <div className="multi-select-box">
+                    {subjects.map(subject => (
+                      <label key={subject._id} className="multi-select-item">
+                        <input
+                          type="checkbox"
+                          checked={formData.subjectIds.includes(subject._id)}
+                          onChange={() => handleMultiSelect('subjectIds', subject._id)}
+                          className="multi-select-checkbox"
+                        />
+                        <span className="multi-select-text">{subject.name}</span>
+                      </label>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="form-group">
+                  <label className="form-label">Teachers (Select multiple)</label>
+                  <div className="multi-select-box">
+                    {teachers.map(teacher => (
+                      <label key={teacher._id} className="multi-select-item">
+                        <input
+                          type="checkbox"
+                          checked={formData.teacherIds.includes(teacher._id)}
+                          onChange={() => handleMultiSelect('teacherIds', teacher._id)}
+                          className="multi-select-checkbox"
+                        />
+                        <span className="multi-select-text">{teacher.name}</span>
+                      </label>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="form-group">
+                  <label className="form-label">Rooms (Select multiple)</label>
+                  <div className="multi-select-box">
+                    {rooms.map(room => (
+                      <label key={room._id} className="multi-select-item">
+                        <input
+                          type="checkbox"
+                          checked={formData.roomIds.includes(room._id)}
+                          onChange={() => handleMultiSelect('roomIds', room._id)}
+                          className="multi-select-checkbox"
+                        />
+                        <span className="multi-select-text">{room.name} ({room.type})</span>
+                      </label>
+                    ))}
+                  </div>
                 </div>
               </div>
 
-              <div>
-                <label className="block text-gray-700 mb-2 text-sm font-medium">Elective Subjects (Select multiple)</label>
-                <div className="border border-gray-300 rounded-lg p-2 max-h-32 overflow-y-auto bg-gray-50">
-                  {subjects.map(subject => (
-                    <label key={subject._id} className="flex items-center p-2 hover:bg-white cursor-pointer rounded transition">
-                      <input
-                        type="checkbox"
-                        checked={formData.subjectIds.includes(subject._id)}
-                        onChange={() => handleMultiSelect('subjectIds', subject._id)}
-                        className="mr-2 rounded"
-                      />
-                      <span className="text-sm text-gray-700">{subject.name}</span>
-                    </label>
-                  ))}
-                </div>
+              <div className="form-actions">
+                <button type="submit" className="btn btn-primary">
+                  {editingId ? 'Update' : 'Add'} Elective Group
+                </button>
+                <button type="button" onClick={resetForm} className="btn btn-secondary">
+                  Cancel
+                </button>
               </div>
-
-              <div>
-                <label className="block text-gray-700 mb-2 text-sm font-medium">Teachers (Select multiple)</label>
-                <div className="border border-gray-300 rounded-lg p-2 max-h-32 overflow-y-auto bg-gray-50">
-                  {teachers.map(teacher => (
-                    <label key={teacher._id} className="flex items-center p-2 hover:bg-white cursor-pointer rounded transition">
-                      <input
-                        type="checkbox"
-                        checked={formData.teacherIds.includes(teacher._id)}
-                        onChange={() => handleMultiSelect('teacherIds', teacher._id)}
-                        className="mr-2 rounded"
-                      />
-                      <span className="text-sm text-gray-700">{teacher.name}</span>
-                    </label>
-                  ))}
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-gray-700 mb-2 text-sm font-medium">Rooms (Select multiple)</label>
-                <div className="border border-gray-300 rounded-lg p-2 max-h-32 overflow-y-auto bg-gray-50">
-                  {rooms.map(room => (
-                    <label key={room._id} className="flex items-center p-2 hover:bg-white cursor-pointer rounded transition">
-                      <input
-                        type="checkbox"
-                        checked={formData.roomIds.includes(room._id)}
-                        onChange={() => handleMultiSelect('roomIds', room._id)}
-                        className="mr-2 rounded"
-                      />
-                      <span className="text-sm text-gray-700">{room.name} ({room.type})</span>
-                    </label>
-                  ))}
-                </div>
-              </div>
-            </div>
-
-            <div className="flex space-x-3 pt-2">
-              <button type="submit" className="bg-gray-800 text-white px-6 py-2.5 rounded-lg hover:bg-gray-900 transition font-medium">
-                {editingId ? 'Update' : 'Add'} Elective Group
-              </button>
-              <button type="button" onClick={resetForm} className="bg-gray-200 text-gray-700 px-6 py-2.5 rounded-lg hover:bg-gray-300 transition font-medium">
-                Cancel
-              </button>
-            </div>
-          </form>
+            </form>
+          </div>
         </div>
       )}
 
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
+      <div className="card">
         {loading ? (
-          <div className="text-center py-8">
-            <p className="text-gray-500">Loading elective groups...</p>
+          <div className="loading-container">
+            <div className="loading-spinner"></div>
+            <p className="loading-text">Loading elective groups...</p>
           </div>
         ) : electiveGroups.length === 0 ? (
-          <div className="text-center py-8">
-            <p className="text-gray-500">No elective groups found. Add your first group!</p>
+          <div className="empty-state">
+            <div className="empty-icon">
+              <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
+              </svg>
+            </div>
+            <p className="empty-text">No elective groups found. Add your first group!</p>
           </div>
         ) : (
-          <div className="divide-y divide-gray-200">
+          <div className="elective-groups-list">
             {electiveGroups.map((group) => (
-              <div key={group._id} className="p-6 hover:bg-gray-50 transition">
-                <div className="flex justify-between items-start">
-                  <div className="flex-1">
-                    <h3 className="text-base font-semibold text-gray-900 mb-3">{group.groupName}</h3>
-                    <div className="grid grid-cols-2 gap-4 text-sm">
-                      <div>
-                        <p className="text-gray-500 font-medium mb-1">Classes:</p>
-                        <p className="text-gray-700">
+              <div key={group._id} className="elective-group-card">
+                <div className="elective-group-content">
+                  <div className="elective-group-body">
+                    <h3 className="elective-group-title">{group.groupName}</h3>
+                    <div className="elective-group-details">
+                      <div className="elective-detail-item">
+                        <p className="elective-detail-label">Classes:</p>
+                        <p className="elective-detail-value">
                           {group.classIds?.map(c => `${c.year} ${c.name}-${c.division}`).join(', ') || 'None'}
                         </p>
                       </div>
-                      <div>
-                        <p className="text-gray-500 font-medium mb-1">Subjects:</p>
-                        <p className="text-gray-700">
+                      <div className="elective-detail-item">
+                        <p className="elective-detail-label">Subjects:</p>
+                        <p className="elective-detail-value">
                           {group.subjectIds?.map(s => s.name).join(', ') || 'None'}
                         </p>
                       </div>
-                      <div>
-                        <p className="text-gray-500 font-medium mb-1">Teachers:</p>
-                        <p className="text-gray-700">
+                      <div className="elective-detail-item">
+                        <p className="elective-detail-label">Teachers:</p>
+                        <p className="elective-detail-value">
                           {group.teacherIds?.map(t => t.name).join(', ') || 'None'}
                         </p>
                       </div>
-                      <div>
-                        <p className="text-gray-500 font-medium mb-1">Rooms:</p>
-                        <p className="text-gray-700">
+                      <div className="elective-detail-item">
+                        <p className="elective-detail-label">Rooms:</p>
+                        <p className="elective-detail-value">
                           {group.roomIds?.map(r => r.name).join(', ') || 'None'}
                         </p>
                       </div>
                     </div>
                   </div>
-                  <div className="flex space-x-2 ml-4">
+                  <div className="elective-group-actions">
                     <button
                       onClick={() => handleEdit(group)}
-                      className="text-slate-600 hover:text-slate-900 px-3 py-1.5 rounded-lg border border-slate-300 hover:bg-slate-50 transition font-medium text-sm"
+                      className="btn btn-edit-bordered"
                     >
                       Edit
                     </button>
                     <button
                       onClick={() => handleDelete(group._id)}
-                      className="text-rose-600 hover:text-rose-800 px-3 py-1.5 rounded-lg border border-rose-300 hover:bg-rose-50 transition font-medium text-sm"
+                      className="btn btn-delete-bordered"
                     >
                       Delete
                     </button>
