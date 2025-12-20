@@ -1,6 +1,7 @@
 # Vercel Deployment Guide
 
 ## Prerequisites
+
 1. Install Vercel CLI: `npm install -g vercel`
 2. Have a Vercel account (sign up at https://vercel.com)
 3. Have a MongoDB Atlas database (for production)
@@ -8,20 +9,24 @@
 ## Deployment Steps
 
 ### 1. Login to Vercel
+
 ```bash
 vercel login
 ```
 
 ### 2. Set Environment Variables
+
 Before deploying, add your MongoDB URI:
 
 ```bash
 vercel env add MONGODB_URI
 ```
+
 - When prompted, select "Production"
 - Enter your MongoDB Atlas connection string
 
 You can also add it via Vercel Dashboard:
+
 - Go to your project settings
 - Navigate to "Environment Variables"
 - Add `MONGODB_URI` with your connection string
@@ -29,6 +34,7 @@ You can also add it via Vercel Dashboard:
 ### 3. Deploy to Vercel
 
 #### Option A: Deploy via CLI (from project root)
+
 ```bash
 # First deployment
 vercel
@@ -38,6 +44,7 @@ vercel --prod
 ```
 
 #### Option B: Deploy via GitHub
+
 1. Push your code to GitHub
 2. Go to https://vercel.com/new
 3. Import your repository
@@ -48,6 +55,7 @@ vercel --prod
 ### 4. Configure MongoDB Atlas
 
 Make sure your MongoDB Atlas:
+
 1. Allows connections from anywhere (0.0.0.0/0) for Vercel
 2. Has the correct database user credentials
 3. Connection string format: `mongodb+srv://<username>:<password>@cluster.xxx.mongodb.net/<dbname>?retryWrites=true&w=majority`
@@ -74,18 +82,21 @@ timetableGenerator/
 
 1. **Frontend**: Built as a static site and served from `/`
 2. **Backend**: Runs as serverless functions under `/api/*`
-3. **Routes**: 
+3. **Routes**:
    - `/` → Frontend (React app)
    - `/api/*` → Backend (Express API)
 
 ## Environment Variables Needed
 
 ### Production (Vercel)
+
 - `MONGODB_URI` - Your MongoDB Atlas connection string
 - `NODE_ENV` - Automatically set to "production"
 
 ### Local Development
+
 Create `.env` in backend folder:
+
 ```
 MONGODB_URI=mongodb://localhost:27017/timetable
 PORT=8080
@@ -95,26 +106,31 @@ NODE_ENV=development
 ## Testing Deployment
 
 After deployment, test these endpoints:
+
 - Health check: `https://your-app.vercel.app/api/health`
 - Frontend: `https://your-app.vercel.app/`
 
 ## Troubleshooting
 
 ### Build Fails
+
 - Check build logs in Vercel dashboard
 - Ensure all dependencies are in package.json
 - Verify Node.js version compatibility
 
 ### API Returns 404
+
 - Check vercel.json routes configuration
 - Ensure backend routes start with `/api`
 
 ### Database Connection Fails
+
 - Verify MongoDB Atlas allows Vercel IPs (0.0.0.0/0)
 - Check MONGODB_URI environment variable
 - Ensure database user has proper permissions
 
 ### Frontend Can't Connect to API
+
 - Check `.env.production` has correct API_URL
 - Verify CORS is enabled in backend
 - Check browser console for errors
@@ -124,11 +140,13 @@ After deployment, test these endpoints:
 If you prefer to deploy backend and frontend separately:
 
 ### Backend on Vercel
+
 1. Create separate Vercel project for backend
 2. Deploy from `backend/` directory
 3. Set MONGODB_URI environment variable
 
 ### Frontend on Vercel
+
 1. Create separate Vercel project for frontend
 2. Deploy from `frontend/` directory
 3. Set `REACT_APP_API_URL` to backend URL
@@ -178,6 +196,7 @@ vercel env ls
 ## Support
 
 For issues:
+
 - Check Vercel documentation: https://vercel.com/docs
 - Review deployment logs
 - Test locally first with same environment variables
